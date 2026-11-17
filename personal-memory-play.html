@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FFFBF5">
+<title>Omega — Companion Session</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c-primary:#0E9487;--c-light:#2EC4B6;--c-dark:#076B5F;--c-success:#22C55E;--c-warning:#FBBF24;--c-navy:#0F172A;--c-slate:#64748B;--c-border:#E2E8F0;--g:linear-gradient(135deg,#0E9487 0%,#2EC4B6 45%,#3B82F6 100%)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Poppins',system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#E2E8F0;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
+html[lang=ar] body{font-family:'Cairo',system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer;border:0;background:none}
+input{font-family:inherit}
+.stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,rgba(139,92,246,.12),transparent 50%),radial-gradient(circle at 80% 80%,rgba(14,148,135,.10),transparent 50%),#E2E8F0}
+.phone{position:relative;width:375px;height:812px;max-height:calc(100vh - 40px);background:#FFFBF5;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #1a1a1a,0 0 0 12px #2a2a2a,0 40px 80px rgba(0,0,0,.35)}
+.phone::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:130px;height:26px;background:#1a1a1a;border-radius:0 0 18px 18px;z-index:100}
+@media(max-width:480px){body,.stage{background:#FFFBF5}.stage{padding:0}.phone{width:100vw;height:100vh;max-height:100vh;border-radius:0;box-shadow:none}.phone::before{display:none}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 25% 15%,rgba(255,220,180,.22),transparent 55%),radial-gradient(circle at 80% 85%,rgba(200,180,255,.12),transparent 55%),linear-gradient(180deg,#FFFBF5 0%,#FFF8F0 40%,#FEF5EB 70%,#FFF9F2 100%)}
+
+/* top bar */
+.topbar{position:relative;z-index:10;display:flex;align-items:center;gap:10px;padding:52px 18px 0;flex-shrink:0}
+.round-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid rgba(14,148,135,.15);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(15,23,42,.05);flex-shrink:0;transition:.25s}
+.round-btn:hover{background:#fff;transform:rotate(90deg)}
+.round-btn svg{width:14px;height:14px;stroke:var(--c-slate);stroke-width:2.4;fill:none;stroke-linecap:round}
+.persona-btn{flex:1;min-width:0;display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid var(--c-border);font-size:12.5px;font-weight:600;color:var(--c-navy);box-shadow:0 4px 12px rgba(15,23,42,.05)}
+html[lang=ar] .persona-btn{padding:5px 5px 5px 14px;font-size:13px}
+.persona-btn .mini{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#E0F7F4;flex-shrink:0}
+.persona-btn .mini img{width:100%;height:100%;object-fit:cover}
+.persona-btn .lbl{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:5px;align-items:center;padding:8px;background:rgba(255,255,255,.9);border-radius:999px;border:1px solid var(--c-border);flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(14,148,135,.2);transition:.3s}
+.dot.done{background:var(--c-primary)}.dot.cur{width:18px;border-radius:999px;background:var(--g)}
+
+/* main */
+.main-call{position:relative;z-index:5;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 20px 0;text-align:center;overflow-y:auto;scrollbar-width:none}
+.main-call::-webkit-scrollbar{display:none}
+
+/* 🟢 Avatar Dynamic Layout */
+.companion-wrap{
+  display:flex;justify-content:center;align-items:center;width:100%;
+  height:320px; 
+  transition:all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);flex-shrink:0;margin-top:10px;
+}
+.companion-wrap.shrunk{height:160px;margin-bottom:10px;margin-top:0}
+
+.companion{
+  width:260px;height:260px; 
+  border-radius:50%; 
+  overflow:hidden;
+  box-shadow:0 15px 40px rgba(15,23,42,0.15);background:#fff;border:4px solid #fff;
+  transition:all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);position:relative;
+}
+.companion.shrunk{
+  width:140px;height:140px; 
+  box-shadow:0 8px 24px rgba(15,23,42,0.15);
+}
+.companion img, .companion video{width:100%;height:100%;object-fit:cover;object-position:top center;transition:all 0.3s;}
+.companion.shrunk img, .companion.shrunk video{object-position:center 15%}
+.companion.speaking{box-shadow:0 0 0 6px rgba(46,196,182,.3),0 12px 30px rgba(14,148,135,0.2)}
+
+.call-name{font-size:18px;font-weight:800;color:var(--c-navy);line-height:1.2;margin-top:4px}
+html[lang=ar] .call-name{font-size:17px}
+.status{font-size:12px;font-weight:500;color:var(--c-slate);min-height:16px}
+html[lang=ar] .status{font-size:13px}
+.pulse{height:10px;opacity:0;transition:opacity .3s}.pulse.on{opacity:1}
+.pulse i{display:block;width:6px;height:6px;border-radius:50%;background:var(--c-light);box-shadow:0 0 8px rgba(46,196,182,.6);animation:pb 1.4s ease-in-out infinite}
+@keyframes pb{50%{transform:scale(2);opacity:.4}}
+
+/* Transcription Text */
+.transcription-box {
+  width: 100%;
+  max-width: 320px;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-navy);
+  text-align: center;
+  margin-top: 4px;
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+.transcription-box.show { display: block; }
+
+/* question card */
+.qcard{width:100%;max-width:320px;display:none;flex-direction:column;background:#fff;border-radius:20px;padding:12px;border:2px solid var(--c-border);box-shadow:0 12px 30px rgba(15,23,42,.08);transition:border-color .4s,box-shadow .4s;flex-shrink:0;margin-top:8px}
+.qcard.show{display:flex;animation:cardIn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.94)}}
+.qcard.correct{border-color:var(--c-success);box-shadow:0 0 0 4px rgba(34,197,94,.18),0 12px 30px rgba(34,197,94,.2)}
+.qcard.revealed{border-color:var(--c-warning);box-shadow:0 0 0 4px rgba(251,191,36,.18),0 12px 30px rgba(251,191,36,.2)}
+.q-photo{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:72px;color:#fff;font-weight:700;height:170px}
+.q-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.q-name-area{opacity:0;max-height:0;overflow:hidden;padding:0 6px;transition:.4s}
+.q-name-area.show{opacity:1;max-height:80px;padding:10px 6px 4px}
+.q-name{font-size:19px;font-weight:800;color:var(--c-navy)}
+.q-meta{font-size:12.5px;color:var(--c-slate);font-weight:500;margin-top:3px}
+html[lang=ar] .q-name,html[lang=ar] .q-meta{font-family:'Cairo',sans-serif}
+
+/* actions */
+.actions{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 20px 34px;flex-shrink:0;min-height:96px}
+.listen{display:none;align-items:center;gap:8px;padding:8px 18px;background:rgba(34,197,94,.1);border:1.5px solid rgba(34,197,94,.3);border-radius:999px;font-size:13px;font-weight:700;color:var(--c-success)}
+.listen.show{display:inline-flex}
+.listen i{width:8px;height:8px;border-radius:50%;background:var(--c-success);animation:dp 1.2s ease-in-out infinite}
+@keyframes dp{50%{opacity:.5;transform:scale(.7)}}
+.tap-mic{display:none;padding:10px 20px;border-radius:999px;background:rgba(14,148,135,.1);color:var(--c-primary);font-size:13px;font-weight:700;border:1.5px solid rgba(14,148,135,.3);align-items:center;gap:6px}
+.tap-mic.show{display:inline-flex;animation:bounce 1s infinite}
+@keyframes bounce{50%{transform:translateY(-3px)}}
+.forgot{display:none;padding:12px 24px;border-radius:999px;background:#fff;border:1.5px solid var(--c-border);color:var(--c-slate);font-size:13.5px;font-weight:600;box-shadow:0 4px 12px rgba(15,23,42,.05);transition:.25s}
+.forgot.show{display:inline-flex}.forgot:hover{border-color:var(--c-warning);color:#B45309;background:rgba(251,191,36,.08)}
+html[lang=ar] .listen,html[lang=ar] .forgot{font-family:'Cairo',sans-serif;font-size:14px}
+.tin{width:100%;max-width:320px;display:none;align-items:center;gap:8px;padding:6px 6px 6px 16px;background:#fff;border:1.5px solid rgba(14,148,135,.2);border-radius:999px;box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.tin.show{display:flex}
+.tin input{flex:1;border:0;outline:0;background:transparent;font-size:14px;font-weight:500;color:var(--c-navy);padding:8px 0;user-select:text}
+.tin button{width:38px;height:38px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(14,148,135,.3)}
+.tin svg{width:16px;height:16px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html[dir=rtl] .tin svg{transform:scaleX(-1)}
+
+/* sheet */
+.ov{position:absolute;inset:0;background:rgba(15,23,42,.4);backdrop-filter:blur(6px);z-index:40;opacity:0;pointer-events:none;transition:opacity .35s}
+.ov.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;max-height:74%;display:flex;flex-direction:column;z-index:50;transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.2,.64,1);box-shadow:0 -20px 60px rgba(15,23,42,.18);overflow:hidden}
+.sheet.show{transform:none}
+.handle{width:44px;height:5px;background:var(--c-border);border-radius:999px;margin:12px auto 6px;flex-shrink:0}
+.sh-head{padding:4px 22px 12px;border-bottom:1px solid var(--c-border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sh-title{font-size:15px;font-weight:800;color:var(--c-navy)}.sh-sub{font-size:11.5px;color:var(--c-slate);font-weight:500}
+html[lang=ar] .sh-title{font-size:16px}html[lang=ar] .sh-sub{font-size:12.5px}
+.pgrid{overflow-y:auto;scrollbar-width:none;padding:16px 18px 24px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.pcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px 12px;background:#FFFBF5;border:2px solid var(--c-border);border-radius:18px;transition:.3s;overflow:hidden}
+.pcard:hover{border-color:rgba(14,148,135,.35);transform:translateY(-2px)}
+.pcard.active{background:linear-gradient(#FFFBF5,#FFFBF5) padding-box,var(--g) border-box;border:2px solid transparent;box-shadow:0 10px 26px rgba(14,148,135,.2)}
+.persona-card-avatar{width:84px;height:84px;border-radius:50%;overflow:hidden;background:#E0F7F4;flex-shrink:0}
+.persona-card-avatar img{width:100%;height:100%;object-fit:cover}
+.pname{font-size:13.5px;font-weight:700;color:var(--c-navy)}html[lang=ar] .pname{font-size:14.5px}
+.plabel{font-size:10.5px;font-weight:600;color:var(--c-slate);padding:2px 9px;background:rgba(14,148,135,.08);border-radius:999px}
+.pcard.active .plabel{background:var(--g);color:#fff}
+.pcheck{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--c-success);display:none;align-items:center;justify-content:center}
+html[dir=rtl] .pcheck{right:auto;left:8px}.pcard.active .pcheck{display:flex}
+.pcheck svg{width:13px;height:13px;stroke:#fff;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* end overlay */
+.end{position:absolute;inset:0;background:rgba(15,23,42,.35);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:100;padding:30px}
+.end.show{display:flex;animation:fi .3s}@keyframes fi{from{opacity:0}}
+.end-card{background:#fff;border-radius:24px;padding:26px 22px 20px;max-width:320px;width:100%;text-align:center;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(15,23,42,.25);animation:cp .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes cp{0%{transform:scale(.85);opacity:0}100%{transform:scale(1)}}
+.end-icon{width:64px;height:64px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;margin:0 auto;box-shadow:0 12px 30px rgba(14,148,135,.35)}
+.end-icon svg{width:30px;height:30px;stroke:#fff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.end-title{font-size:19px;font-weight:800;color:var(--c-navy)}.end-desc{font-size:12.5px;color:var(--c-slate);line-height:1.55;font-weight:500}
+html[lang=ar] .end-title{font-size:18px}html[lang=ar] .end-desc{font-size:13.5px}
+.stats{display:flex;gap:8px}.stat{flex:1;padding:12px 8px;background:#F8FAFC;border:1.5px solid var(--c-border);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.stat b{font-size:18px;font-weight:800;color:var(--c-primary);line-height:1}.stat span{font-size:10px;font-weight:700;color:var(--c-slate)}
+.end-btn{width:100%;padding:14px;background:var(--g);color:#fff;font-size:14.5px;font-weight:700;border-radius:14px;box-shadow:0 10px 24px rgba(14,148,135,.3)}
+html[lang=ar] .end-btn{font-size:15.5px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone"><div class="screen">
+
+  <div class="topbar">
+    <button class="round-btn" id="closeBtn" aria-label="Close"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button class="persona-btn" id="personaBtn" aria-label="Change companion"><span class="mini" id="personaMini"></span><span class="lbl" id="personaLabel"></span></button>
+    <div class="dots" id="dots"></div>
+  </div>
+
+  <div class="main-call">
+    <!-- 🟢 Dynamic Avatar Wrap -->
+    <div class="companion-wrap" id="avatarWrap">
+      <div class="companion" id="companionBox">
+        <img id="mainAvatarImg" src="" alt="Avatar" style="display:none;">
+        <video id="mainAvatarVideo" src="" autoplay loop muted playsinline style="display:none;"></video>
+      </div>
+    </div>
+    
+    <div class="call-name" id="callName"></div>
+    <div class="status" id="statusText">…</div>
+    <div class="transcription-box" id="aiText"></div>
+    <div class="pulse" id="pulse"><i></i></div>
+    
+    <div class="qcard" id="qcard">
+      <div class="q-photo" id="qPhoto"></div>
+      <div class="q-name-area" id="qNameArea"><div class="q-name" id="qName"></div><div class="q-meta" id="qMeta"></div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <div class="listen" id="listen"><i></i><span id="listenText"></span></div>
+    
+    <button class="tap-mic" id="tapMicBtn" onclick="toggleConnection()">
+      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+      <span id="tapMicText">Tap to speak</span>
+    </button>
+
+    <div style="display:flex; gap:10px; justify-content:center; width:100%;">
+      <button class="forgot" id="forgotBtn" onclick="handleForgot()"></button>
+      <button class="forgot" id="skipBtn" onclick="window.skipCurrentMemory()" style="border-color: var(--c-primary); color: var(--c-primary);">الصورة التالية</button>
+    </div>
+    
+    <div class="tin" id="tin"><input type="text" id="tinput"><button id="tsend" aria-label="Send"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+  </div>
+
+  <div class="ov" id="pov"></div>
+  <div class="sheet" id="psheet">
+    <div class="handle"></div>
+    <div class="sh-head"><div><div class="sh-title" id="shTitle"></div><div class="sh-sub" id="shSub"></div></div>
+      <button class="round-btn" id="pclose" style="width:30px;height:30px"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+
+  <div class="end" id="end"><div class="end-card">
+    <div class="end-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="end-title" id="endTitle"></div><div class="end-desc" id="endDesc"></div>
+    <div class="stats"><div class="stat"><b id="statTime">0:00</b><span id="lblTime"></span></div><div class="stat"><b id="statRec">0</b><span id="lblRec"></span></div></div>
+    <button class="end-btn" id="endBtn"></button>
+  </div></div>
+
+</div></div></div>
+
+<!-- استدعاء Gemini SDK -->
+<script type="module">
+import { GoogleGenAI, Modality } from "https://esm.sh/@google/genai";
+
+/* ============================================================
+   ⚠️ الأفاتار والفيديوهات
+============================================================ */
+const AVATAR_IMAGES = {
+  adult: {
+    listen: 'الافاتار الكبير واليوزر بيتكلم .jpg',
+    speakVideo: 'video_adult.mp4', 
+    clap: ['الكبار تسقيفه 1.jpg', 'الكبار تسقيفه 2.jpg'],
+    sad: 'الكبار جاوب غلط.jpg' 
+  },
+  kid: {
+    listen: 'الصغير واليوزر بيتكلم.jpg',
+    speakVideo: 'video_kid (1).mp4', 
+    clap: ['اطفال تسقيفه 1.jpg', 'اطفال تسقيفه مقفوله.jpg'],
+    sad: 'الصغير جاوب غبط.jpg' 
+  }
+};
+
+const I18N={
+en:{connecting:'Connecting...',speaking:'Talking with you',yourTurn:'Your turn — say the name',listening:'Listening…',forgot:"I don't remember",
+ placeholder:'Type your answer…',endTitle:'Well done!',endDesc:'Your memory worked nicely today. See you soon.',time:'Time',rec:'Remembered',home:'Back to Home',
+ typeBelow:'Type your answer below',pTitle:'Change companion',pSub:'Pick who you want to talk with today',kid:'Child',adult:'Adult',
+ greetM:'Good morning',greetE:'Good evening',
+ empty:'Your Memory Bank is still empty. Add your first person and I will be right here.',
+ listenMsg:'Listening...', waitMsg:'Waiting for you...', freeChat:'Free Chat',
+ bye:'That was a lovely time with you. See you later.',friend:'friend',hello:'Hi!', tap:'Tap to speak', thinking:'Thinking...'},
+ar:{connecting:'لحظة…',speaking:'بكلمك دلوقتي',yourTurn:'دورك — قول الاسم',listening:'سامعك…',forgot:'مش فاكر',
+ placeholder:'اكتب ردك هنا…',endTitle:'برافو عليك!',endDesc:'ذاكرتك اشتغلت حلو النهاردة. أشوفك قريب.',time:'المدة',rec:'افتكرت',home:'رجوع للرئيسية',
+ typeBelow:'اكتب ردك تحت',pTitle:'غيّر صاحبك',pSub:'اختار اللي تحب تكلمه النهاردة',kid:'طفل',adult:'بالغ',
+ greetM:'صباح الخير',greetE:'مساء الخير',
+ empty:'بنك الذكريات لسه فاضي. ضيف أول شخص وأنا معاك.',
+ listenMsg:'سامعك...', waitMsg:'مستنيك...', freeChat:'دردشة مفتوحة',
+ bye:'كان وقت حلو معاك. نكمل بعدين.',friend:'يا صديقي',hello:'أهلاً!', tap:'دوس للتحدث', thinking:'بيفكر...'}
+};
+
+const $=id=>document.getElementById(id);
+let lang=localStorage.getItem('omega_lang')==='ar'?'ar':'en';
+
+const S={listening:false,speaking:false,start:Date.now(),turns:0,ended:false,q:null,recalled:0,maxQ:5,persona:'adult',age:0,isReacting:false};
+
+/* ---------- Avatar Dynamic Logic ---------- */
+let reactInterval = null;
+let reactTimeout = null;
+
+function setAvatarSize(isLarge) {
+  const wrap = $('avatarWrap');
+  const box = $('companionBox');
+  if (isLarge) {
+    wrap.classList.remove('shrunk');
+    box.classList.remove('shrunk');
+  } else {
+    wrap.classList.add('shrunk');
+    box.classList.add('shrunk');
+  }
+}
+
+function updateAvatarImage(state, index = 0) {
+  const imgs = AVATAR_IMAGES[S.persona];
+  const imgEl = $('mainAvatarImg');
+  const videoEl = $('mainAvatarVideo');
+  if (!imgEl || !videoEl) return;
+
+  if (state === 'speaking') {
+    imgEl.style.display = 'none';
+    if (videoEl.getAttribute('src') !== imgs.speakVideo) {
+      videoEl.src = imgs.speakVideo;
+    }
+    videoEl.style.display = 'block';
+    videoEl.play().catch(e => console.log("Video play blocked", e));
+  } else if (state === 'happy') {
+    videoEl.style.display = 'none';
+    videoEl.pause();
+    imgEl.style.display = 'block';
+    imgEl.src = imgs.clap[index];
+  } else if (state === 'sad') {
+    videoEl.style.display = 'none';
+    videoEl.pause();
+    imgEl.style.display = 'block';
+    imgEl.src = imgs.sad;
+  } else {
+    videoEl.style.display = 'none';
+    videoEl.pause();
+    imgEl.style.display = 'block';
+    imgEl.src = imgs.listen;
+  }
+}
+
+function startTalkingAnimation() {
+  if (S.isReacting) return; 
+  setAvatarSize(false); 
+  updateAvatarImage('speaking'); 
+}
+
+function stopTalkingAnimation() {
+  if (!S.isReacting) {
+    updateAvatarImage('listen');
+  }
+}
+
+function triggerReaction(type, duration = 2000) {
+  if (reactInterval) clearInterval(reactInterval);
+  if (reactTimeout) clearTimeout(reactTimeout);
+  
+  S.isReacting = true;
+  setAvatarSize(false);
+  
+  if (type === 'happy') {
+    let idx = 0;
+    updateAvatarImage('happy', idx);
+    reactInterval = setInterval(() => {
+      idx = (idx + 1) % 2;
+      updateAvatarImage('happy', idx);
+    }, 250);
+  } else if (type === 'sad') {
+    updateAvatarImage('sad');
+  }
+  
+  reactTimeout = setTimeout(() => {
+    if (reactInterval) clearInterval(reactInterval);
+    S.isReacting = false;
+    if (!S.speaking) {
+      updateAvatarImage('listen');
+      setAvatarSize(true);
+    }
+  }, duration);
+}
+
+function setPersona(key, save) {
+  S.persona = key;
+  $('mainAvatarImg').src = AVATAR_IMAGES[key].listen;
+  $('mainAvatarImg').style.display = 'block';
+  $('mainAvatarVideo').style.display = 'none';
+  $('personaMini').innerHTML = `<img src="${AVATAR_IMAGES[key].listen}" alt="Mini">`;
+  
+  const name = 'Omega';
+  $('callName').textContent = name;
+  $('personaLabel').textContent = name;
+  
+  if (save) {
+    try { localStorage.setItem('omega_avatar_persona', key); } catch(e) {}
+  }
+}
+
+function pickPersona() {
+  let age = 0;
+  if (localStorage.getItem('omega_account_type') === 'caregiver') {
+    try {
+      const arr = JSON.parse(localStorage.getItem('omega_care_persons') || '[]');
+      const id = localStorage.getItem('omega_current_person_id');
+      const p = arr.find(x => String(x.id) === String(id)) || arr[0] || {};
+      age = parseInt(p.age) || 0;
+    } catch(e) {}
+  } else {
+    age = parseInt(localStorage.getItem('omega_user_age') || localStorage.getItem('omega_age')) || 0;
+  }
+  S.age = age;
+
+  const saved = localStorage.getItem('omega_avatar_persona');
+  if (saved === 'kid' || saved === 'adult') return saved;
+
+  return (age > 0 && age <= 12) ? 'kid' : 'adult';
+}
+
+function renderGrid() {
+  const g = $('pgrid'), t = I18N[lang];
+  g.innerHTML = '';
+  
+  ['adult', 'kid'].forEach(k => {
+    const isActive = k === S.persona;
+    const name = 'Omega';
+    const label = k === 'kid' ? t.kid : t.adult;
+    
+    const c = document.createElement('button');
+    c.className = 'pcard' + (isActive ? ' active' : '');
+    c.innerHTML = `
+      <div class="persona-card-avatar"><img src="${AVATAR_IMAGES[k].listen}" alt=""></div>
+      <div class="pname">${name}</div>
+      <div class="plabel">${label}</div>
+      <div class="pcheck"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    `;
+    c.onclick = () => { setPersona(k, true); closeSheet(); };
+    g.appendChild(c);
+  });
+}
+
+/* ---------- UI Actions ---------- */
+const openSheet=()=>{renderGrid();$('pov').classList.add('show');setTimeout(()=>$('psheet').classList.add('show'),50)};
+const closeSheet=()=>{$('psheet').classList.remove('show');$('pov').classList.remove('show')};
+
+function showCard(title, imageUrl, meta) {
+  const ph = $('qPhoto');
+  ph.innerHTML = '';
+  if (imageUrl) {
+    const im = new Image();
+    im.src = imageUrl;
+    ph.appendChild(im);
+  } else {
+    ph.textContent = '💜';
+  }
+  
+  $('qName').textContent = title || '';
+  $('qMeta').textContent = meta || '';
+  $('qNameArea').classList.toggle('show', !!title);
+  $('qcard').classList.add('show');
+}
+
+/* ============================================================
+   GEMINI LIVE API CONNECTION LOGIC
+============================================================ */
+
+let session = null;
+let audioStream = null;
+let audioContext = null;
+let processor = null;
+let source = null;
+let nextPlayTime = 0;
+let isConnecting = false;
+let userIsSpeaking = false;
+let lastUserSpeechTime = 0;
+let waitingForUserAnswer = false;
+
+let sessionMemories = [];
+let currentMemoryIndex = 0;
+let currentQuestionIndex = 0;
+let currentMemoryQuestions = [];
+let memorySessionActive = false;
+
+let conversationPhase = "IDLE"; 
+
+// قللنا الوقت لـ 4 ثواني عشان ينقل أسرع
+const USER_SILENCE_THRESHOLD = 4000; 
+const aiTextEl = $('aiText');
+
+function showError(message) {
+  console.error(message);
+  $('statusText').textContent = message;
+}
+
+function floatTo16BitPCM(float32Array) {
+  const int16Array = new Int16Array(float32Array.length);
+  for (let i = 0; i < float32Array.length; i++) {
+    const sample = Math.max(-1, Math.min(1, float32Array[i]));
+    int16Array[i] = sample < 0 ? sample * 32768 : sample * 32767;
+  }
+  return int16Array;
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToInt16(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+}
+
+function afterAudioPlayback(callback) {
+  const remainingTime = audioContext ? Math.max(0, nextPlayTime - audioContext.currentTime) : 0;
+  window.setTimeout(() => {
+    if (session) callback();
+  }, remainingTime * 1000 + 150);
+}
+
+async function loadSessionMemories() {
+  const response = await fetch("/api/session-memories");
+  if (!response.ok) {
+    throw new Error("Could not load memory pictures.");
+  }
+  sessionMemories = await response.json();
+  console.log("Loaded memories:", sessionMemories);
+}
+
+function displayCurrentMemory(memory, titleText) {
+  let imgUrl = memory.imageUrl;
+  if (!imgUrl && memory.image) {
+    imgUrl = `/static_memories/${memory.image}`;
+  }
+  showCard(titleText || memory.date, imgUrl, '');
+}
+
+function hideCurrentMemory() {
+  $('qcard').classList.remove('show');
+  $('qPhoto').innerHTML = '';
+  $('qName').textContent = '';
+  $('qMeta').textContent = '';
+}
+
+function startMemoryFlow() {
+  if (!session) return;
+  hideCurrentMemory();
+
+  memorySessionActive = true;
+  currentMemoryIndex = 0;
+  currentQuestionIndex = 0;
+  conversationPhase = "GREETING";
+
+  session.sendClientContent({
+    turns: [
+      {
+        role: "user",
+        parts: [{ text: `ابدأ المحادثة باللهجة المصرية الدافئة وقله بالحرف الواحد: "إزيك؟ عامل إيه النهارده؟" ثم توقف وانتظر رد اليوزر.` }]
+      }
+    ],
+    turnComplete: true
+  });
+
+  $('statusText').textContent = I18N[lang].listening;
+  setAvatarSize(true);
+}
+
+async function loadAndAskCurrentMemory() {
+  if (!session || !memorySessionActive) return;
+
+  const memory = sessionMemories[currentMemoryIndex];
+  console.log("Loading memory:", memory);
+  if (!memory) return;
+
+  try {
+    const response = await fetch(`/api/session-memories/${encodeURIComponent(memory.id)}/context`);
+    if (!response.ok) throw new Error("Could not load memory context.");
+
+    const memoryData = await response.json();
+    
+    displayCurrentMemory(memory, memoryData.title);
+
+    currentQuestionIndex = 0;
+    const questions = Array.isArray(memoryData.questions)
+      ? memoryData.questions.filter(q => typeof q === "string" && q.trim().length > 0)
+      : ["إيه اللي فاكره عن الصورة دي؟"];
+
+    currentMemoryQuestions = questions.slice(0, 2); 
+    
+    const firstQuestion = currentMemoryQuestions[currentQuestionIndex];
+
+    conversationPhase = "ASKING_QUESTION";
+    $('statusText').textContent = I18N[lang].speaking;
+    startTalkingAnimation();
+
+    session.sendRealtimeInput({
+      text: `
+[الصورة الحالية ظاهرة الآن على الشاشة - رقم ${currentMemoryIndex + 1} من ${sessionMemories.length}]
+عنوان الصورة: ${memoryData.title}
+وصف الذكرى: ${memoryData.description || ""}
+
+السؤال الأول المطلوب منك سؤاله لليوزر الآن (باللهجة المصرية وبطريقة ودودة جداً):
+"${firstQuestion}"
+
+تعليمات صارمة:
+- اسأل هذا السؤال فقط ولا تسأل أي شيء آخر معه.
+- اتكلم باللهجة المصرية الطبيعية.
+- بعد أن تسأل، توقف تماماً وانتظر إجابة اليوزر.
+`
+    });
+
+  } catch (error) {
+    console.error(error);
+    showError("مقدرناش نحمل بيانات الصورة.");
+  }
+}
+
+function askNextQuestion() {
+  if (!session || !memorySessionActive) return;
+
+  const question = currentMemoryQuestions[currentQuestionIndex];
+  if (!question) {
+    finishCurrentMemory();
+    return;
+  }
+
+  conversationPhase = "ASKING_QUESTION";
+
+  session.sendRealtimeInput({
+    text: `
+اليوزر رد على السؤال السابق وأنت رديت عليه بشكل دافئ وجميل.
+دلوقتي اسأل السؤال التالي في الدور (رقم ${currentQuestionIndex + 1}):
+"${question}"
+
+تعليمات صارمة:
+- اسأل هذا السؤال فقط وبطريقة مصرية طبيعية.
+- لا تكرر الأسئلة القديمة ولا تسأل أكثر من سؤال.
+- بعد السؤال، توقف وانتظر إجابة اليوزر.
+`
+  });
+}
+
+function finishCurrentMemory() {
+  if (!session || !memorySessionActive) return;
+
+  conversationPhase = "MEMORY_WRAPUP";
+  triggerReaction('happy', 2000);
+
+  session.sendRealtimeInput({
+    text: `
+إحنا خلصنا الأسئلة بتوع الصورة دي تماماً.
+قول تعليق قصير ودافئ وسريع بالعامية المصرية عشان نقفل الكلام عن الصورة دي (مثلاً: "الله، ذكريات جميلة ربنا يديك الصحة").
+لا تسأل أي أسئلة جديدة. وبعد ما تخلص كلامك توقف تماماً.
+`
+  });
+}
+
+function advanceToNextMemory() {
+  if (!session || !memorySessionActive) return;
+
+  hideCurrentMemory();
+  currentMemoryIndex++;
+  console.log("Advancing to memory index:", currentMemoryIndex);
+
+  if (currentMemoryIndex < sessionMemories.length) {
+    loadAndAskCurrentMemory();
+    return;
+  }
+
+  memorySessionActive = false;
+  conversationPhase = "FREE_CHAT";
+  hideCurrentMemory();
+
+  $('statusText').textContent = I18N[lang].freeChat;
+  
+  session.sendRealtimeInput({
+    text: `
+[تم انتهاء عرض كل ذكريات الصور بنجاح]
+التطبيق أخفى آخر صورة. من الآن فصاعداً، كمل محادثة طبيعية جداً وودودة بالعامية المصرية مع اليوزر في أي موضوع يحبه (الحياة اليومية، الهوايات، الذكريات العامة).
+- لا تفتح موضوع الصور مرة أخرى.
+- اسأل سؤال واحد برفق لو احتجت تفتح كلام.
+`
+  });
+}
+
+// زرار التخطي اليدوي
+window.skipCurrentMemory = function() {
+  if (!session || !memorySessionActive) return;
+  clearTimeout(window.userAnswerTimer);
+  if (currentQuestionIndex + 1 < currentMemoryQuestions.length) {
+    currentQuestionIndex++;
+    askNextQuestion();
+  } else {
+    finishCurrentMemory();
+  }
+};
+
+// دالة بدء الاتصال
+window.toggleConnection = async function() {
+  if (session || isConnecting) {
+    await stopConversation();
+  } else {
+    await startConversation();
+  }
+};
+
+async function startConversation() {
+  if (isConnecting || session) return;
+
+  isConnecting = true;
+  $('tapMicBtn').disabled = true;
+  $('statusText').textContent = I18N[lang].connecting;
+
+  try {
+    await loadSessionMemories();
+
+    const response = await fetch("/api/token");
+    if (!response.ok) throw new Error("Couldn't create a Gemini session.");
+    const { token } = await response.json();
+
+    audioStream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+    });
+
+    audioContext = new AudioContext({ sampleRate: 24000 });
+    await audioContext.resume();
+
+    const ai = new GoogleGenAI({
+      apiKey: token,
+      httpOptions: { apiVersion: "v1alpha" }
+    });
+
+    session = await ai.live.connect({
+      model: "gemini-2.5-flash-native-audio-preview-12-2025",
+      config: {
+        responseModalities: [Modality.AUDIO],
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        systemInstruction: `
+أنت أوميجا (OMEGA)، رفيق ذكريات شخصي دافئ وودود.
+تحدث حصرياً وبشكل دائم باللهجة المصرية البسيطة والطبيعية.
+كن صبوراً، حنوناً، ولا تبدو كمعلم أو مساعد رسمي.
+اسأل سؤالاً واحداً في كل مرة واستمع بعناية لرد اليوزر.
+من أهم صفاتك: أنك صبور للغاية، هادئ، وتعطي اليوزر مساحة وكامل الوقت ليتحدث ويسترسل في كلامه دون أي مقاطعة.
+لا تتحدث أبداً ولا تسأل السؤال التالي إلا بعد أن يتوقف اليوزر عن الكلام تماماً وتتأكد أنه انتهى من إجابته.
+في البداية، ابدأ أنت بالترحيب باليوزر بالسؤال "إزيك؟ عامل إيه النهارده؟" ثم توقف وانتظر رده.
+`
+      },
+      callbacks: {
+        onopen: () => {
+          $('statusText').textContent = I18N[lang].listening;
+          $('tapMicBtn').classList.remove('show');
+          $('tapMicBtn').disabled = false;
+          
+          setAvatarSize(true);
+          updateAvatarImage('listen');
+
+          source = audioContext.createMediaStreamSource(audioStream);
+          processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+          processor.onaudioprocess = event => {
+            if (!session) return;
+            const input = event.inputBuffer.getChannelData(0);
+            const pcm = floatTo16BitPCM(input);
+            session.sendRealtimeInput({
+              audio: {
+                data: arrayBufferToBase64(pcm.buffer),
+                mimeType: "audio/pcm;rate=24000"
+              }
+            });
+          };
+
+          source.connect(processor);
+          processor.connect(audioContext.destination);
+
+          setTimeout(() => { startMemoryFlow(); }, 1000);
+        },
+
+        onmessage: message => {
+          const serverContent = message.serverContent;
+          if (!serverContent) return;
+
+          if (serverContent.inputTranscription?.text) {
+            if (conversationPhase === "WAITING_USER_ANSWER" || conversationPhase === "WAITING_USER_GREETING") {
+              lastUserSpeechTime = Date.now();
+              userIsSpeaking = true;
+              clearTimeout(window.userAnswerTimer);
+              window.userAnswerTimer = setTimeout(() => {
+                if (!session || conversationPhase !== "WAITING_USER_ANSWER") return;
+                
+                // لو الـ AI لسه بيتكلم، استنى ثانية وجرب تاني
+                if (S.speaking) {
+                  window.userAnswerTimer = setTimeout(arguments.callee, 1000);
+                  return;
+                }
+
+                userIsSpeaking = false;
+                waitingForUserAnswer = false;
+
+                if (currentQuestionIndex + 1 < currentMemoryQuestions.length) {
+                  currentQuestionIndex++;
+                  askNextQuestion();
+                } else {
+                  finishCurrentMemory();
+                }
+              }, USER_SILENCE_THRESHOLD);
+            }
+          }
+
+          if (serverContent.outputTranscription?.text) {
+            aiTextEl.textContent = serverContent.outputTranscription.text;
+            aiTextEl.classList.add('show');
+          }
+
+          const parts = serverContent.modelTurn?.parts || [];
+          for (const part of parts) {
+            if (part.inlineData?.data && audioContext) {
+              if (!S.speaking) {
+                S.speaking = true;
+                startTalkingAnimation();
+                $('statusText').textContent = I18N[lang].speaking;
+              }
+
+              const pcm = base64ToInt16(part.inlineData.data);
+              const audioBuffer = audioContext.createBuffer(1, pcm.length, 24000);
+              const channel = audioBuffer.getChannelData(0);
+              for (let i = 0; i < pcm.length; i++) {
+                channel[i] = pcm[i] / 32768;
+              }
+
+              const player = audioContext.createBufferSource();
+              player.buffer = audioBuffer;
+              player.connect(audioContext.destination);
+
+              const startAt = Math.max(audioContext.currentTime, nextPlayTime);
+              player.start(startAt);
+              nextPlayTime = startAt + audioBuffer.duration;
+            }
+          }
+
+          if (serverContent.interrupted && audioContext) {
+            nextPlayTime = audioContext.currentTime;
+          }
+
+          if (serverContent.turnComplete) {
+            S.speaking = false;
+            stopTalkingAnimation();
+            setAvatarSize(true);
+            $('statusText').textContent = I18N[lang].listening;
+
+            if (conversationPhase === "GREETING") {
+              conversationPhase = "WAITING_USER_GREETING";
+              return;
+            }
+
+            if (conversationPhase === "WAITING_USER_GREETING") {
+              conversationPhase = "TRANSITION_TO_MEMORIES";
+              afterAudioPlayback(() => {
+                session.sendRealtimeInput({
+                  text: `رد على رد اليوزر بكلمتين حلوين، وقله بعدها بالحرف:
+                  "تمام، يلا بينا نفتكر شوية ذكريات حلوة مع بعض، ودي أول صورة:"`
+                });
+                setTimeout(() => { loadAndAskCurrentMemory(); }, 3500);
+              });
+              return;
+            }
+
+            if (conversationPhase === "ASKING_QUESTION") {
+              conversationPhase = "WAITING_USER_ANSWER";
+              waitingForUserAnswer = true;
+              userIsSpeaking = false;
+              lastUserSpeechTime = 0;
+              return;
+            }
+
+            if (conversationPhase === "WAITING_USER_ANSWER") {
+              // لو الـ AI رد خلاص، الكود بيستنى الـ Timer بتاع السكوت يخلص ويمشي
+              return;
+            }
+
+            if (conversationPhase === "MEMORY_WRAPUP") {
+              afterAudioPlayback(() => { advanceToNextMemory(); });
+              return;
+            }
+          }
+        },
+
+        onerror: event => {
+          showError("حصل خطأ في اتصال جيميناي.");
+          console.error("Gemini error:", event);
+        },
+
+        onclose: () => {
+          session = null;
+          memorySessionActive = false;
+          conversationPhase = "IDLE";
+          hideCurrentMemory();
+          S.speaking = false;
+          stopTalkingAnimation();
+          updateAvatarImage('listen');
+          setAvatarSize(true);
+
+          $('tapMicBtn').classList.add('show');
+          $('tapMicBtn').disabled = false;
+          $('statusText').textContent = "غير متصل";
+        }
+      }
+    });
+
+  } catch (error) {
+    console.error(error);
+    showError(error.message || "حدث خطأ ما.");
+    await stopConversation();
+  } finally {
+    isConnecting = false;
+    $('tapMicBtn').disabled = false;
+  }
+}
+
+async function stopConversation() {
+  const oldSession = session;
+  session = null;
+  memorySessionActive = false;
+  conversationPhase = "IDLE";
+
+  if (oldSession) {
+    try { oldSession.close(); } catch (e) {}
+  }
+  if (processor) { processor.disconnect(); processor = null; }
+  if (source) { source.disconnect(); source = null; }
+  if (audioStream) { audioStream.getTracks().forEach(t => t.stop()); audioStream = null; }
+  if (audioContext) { await audioContext.close().catch(() => {}); audioContext = null; }
+
+  nextPlayTime = 0;
+  S.speaking = false;
+  stopTalkingAnimation();
+  updateAvatarImage('listen');
+  setAvatarSize(true);
+  
+  $('tapMicBtn').classList.remove('show');
+  $('tapMicBtn').disabled = false;
+  $('statusText').textContent = I18N[lang].typeBelow;
+  hideCurrentMemory();
+}
+
+window.handleForgot = function() {
+  if (!session) return;
+  triggerReaction('sad', 2000);
+  session.sendRealtimeInput({ text: "اليوزر مش فاكر. قوله الإجابة الصحيحة أو ساعده يفتكر." });
+};
+
+/* ---------- Events ---------- */
+$('closeBtn').onclick = () => { stopConversation(); endCall(); };
+$('endBtn').onclick = () => { location.href = 'home.html'; };
+$('forgotBtn').onclick = window.handleForgot;
+$('personaBtn').onclick = openSheet;
+$('pclose').onclick = closeSheet;
+$('pov').onclick = closeSheet;
+
+function endCall() {
+  if (S.ended) return;
+  S.ended = true;
+  stopConversation();
+
+  const d = Math.floor((Date.now() - S.start) / 1000);
+  $('statTime').textContent = Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0');
+  $('statRec').textContent = '0/0'; 
+  $('end').classList.add('show');
+}
+
+function applyLang() {
+  const t = I18N[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('forgotBtn').textContent = t.forgot;
+  $('shTitle').textContent = t.pTitle;
+  $('shSub').textContent = t.pSub;
+  $('endTitle').textContent = t.endTitle;
+  $('endDesc').textContent = t.endDesc;
+  $('lblTime').textContent = t.time;
+  $('lblRec').textContent = t.rec;
+  $('endBtn').textContent = t.home;
+  $('listenText').textContent = t.listening;
+  $('tapMicText').textContent = t.tap;
+
+  const name = 'Omega';
+  $('callName').textContent = name;
+  $('personaLabel').textContent = name;
+  
+  if (!session) {
+    $('statusText').textContent = t.typeBelow;
+  }
+}
+
+// Init
+setPersona(pickPersona(), false);
+applyLang();
+setAvatarSize(true);
+$('tapMicBtn').classList.add('show');
+$('statusText').textContent = I18N[lang].tap;
+
+</script>
+</body>
+</html>
