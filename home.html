@@ -28,15 +28,15 @@
   --g-brand: linear-gradient(135deg, #0E9487 0%, #2EC4B6 45%, #3B82F6 100%);
   --g-text: linear-gradient(135deg, #0E9487 0%, #3B82F6 55%, #8B5CF6 100%);
   --g-hero: linear-gradient(135deg, #0E9487 0%, #2EC4B6 50%, #3B82F6 100%);
-  --g-child: linear-gradient(135deg, #8B5CF6 0%, #3B82F6 50%, #0E9487 100%);
+  --g-child: linear-gradient(135deg, #3B82F6 0%, #2EC4B6 50%, #0E9487 100%);
   --g-fire: linear-gradient(135deg, #EF4444, #FBBF24, #F59E0B);
-  --g-heart: linear-gradient(135deg, #EC4899, #8B5CF6);
-  --g-memory: linear-gradient(135deg, #8B5CF6 0%, #EC4899 60%, #8B5CF6 100%);
+  --g-heart: linear-gradient(135deg, #0E9487 0%, #3B82F6 100%);
+  --g-memory: linear-gradient(135deg, #2EC4B6 0%, #0E9487 50%, #3B82F6 100%);
   --r-sm: 10px; --r-md: 14px; --r-lg: 18px; --r-xl: 24px; --r-pill: 999px;
   --sh-soft: 0 8px 30px rgba(15, 23, 42, 0.06);
   --sh-hero: 0 20px 40px rgba(14, 148, 135, 0.32);
-  --sh-child: 0 20px 40px rgba(139, 92, 246, 0.35);
-  --sh-memory: 0 20px 40px rgba(139, 92, 246, 0.35);
+  --sh-child: 0 20px 40px rgba(59, 130, 246, 0.35);
+  --sh-memory: 0 20px 40px rgba(14, 148, 135, 0.35);
   --f-en: 'Poppins', system-ui, sans-serif;
   --f-ar: 'Cairo', system-ui, sans-serif;
   --phone-w: 375px; --phone-h: 812px;
@@ -540,7 +540,7 @@ html[lang="ar"] .add-person-row { font-family: var(--f-ar); font-size: 14px; }
 .add-memory-icon { width: 42px; height: 42px; border-radius: 12px; display: inline-flex; align-items: center;
   justify-content: center; flex-shrink: 0; position: relative; overflow: hidden; }
 .add-memory-icon::before { content: ''; position: absolute; inset: 0; z-index: 1; }
-.add-memory-icon.person::before { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+.add-memory-icon.person::before { background: linear-gradient(135deg, #8B5CF6, #3B82F6); }
 .add-memory-icon.place::before  { background: linear-gradient(135deg, #0E9487, #2EC4B6); }
 .add-memory-icon.event::before  { background: linear-gradient(135deg, #FBBF24, #F59E0B); }
 .add-memory-icon svg { width: 20px; height: 20px; stroke: #fff; stroke-width: 2.3; fill: none;
